@@ -7,6 +7,17 @@ global:
   envFrom:
     - secretRef:
         name: authentik-pinned-clients
+  # docker-compose sets shm_size: 1gb for authentik; the chart's default
+  # container /dev/shm is tiny and fills with stale gunicorn pid files,
+  # crashing the server with "no space left on device".
+  volumes:
+    - name: dshm
+      emptyDir:
+        medium: Memory
+        sizeLimit: 1Gi
+  volumeMounts:
+    - name: dshm
+      mountPath: /dev/shm
 
 # Declarative platform wiring (providers, groups, mappings, tiles, akadmin).
 # The ConfigMap is applied by the CLI before this chart and git-owned after
